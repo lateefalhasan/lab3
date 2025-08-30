@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المختبر الإلكتروني AI - تحليل التقارير الطبية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c7da0;
+            --primary-dark: #01497c;
+            --primary-light: #a9d6e5;
+            --secondary: #e9f5f9;
+            --accent: #ff7e30;
+            --text: #2d3748;
+            --text-light: #718096;
+            --success: #38a169;
+            --warning: #d69e2e;
+            --danger: #e53e3e;
+            --light: #f7fafc;
+            --dark: #1a202c;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', 'Tahoma', 'Geneva', 'Verdana', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding-bottom: 2rem;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+            flex-direction: column;
+        }
+        
+        .logo i {
+            font-size: 3rem;
+        }
+        
+        .logo h1 {
+            font-size: 2rem;
+            margin: 0;
+        }
+        
+        header p {
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        
+        @media (min-width: 992px) {
+            .app-container {
+                flex-direction: row;
+            }
+            
+            .upload-section {
+                flex: 1;
+            }
+            
+            .results-section {
+                flex: 2;
+            }
+        }
+        
+        .section {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .section h2 {
+            color: var(--primary-dark);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--primary-light);
+        }
+        
+        .upload-area {
+            border: 2px dashed var(--primary-light);
+            border-radius: 12px;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--primary);
+            background-color: var(--secondary);
+        }
+        
+        .upload-area i {
+            font-size: 3.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        
+        .upload-area h3 {
+            color: var(--primary-dark);
+            margin-bottom: 0.5rem;
+        }
+        
+        .upload-area p {
+            color: var(--text-light);
+            margin-bottom: 1rem;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-analysis {
+            background-color: var(--success);
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+            margin-top: 1rem;
+        }
+        
+        .btn-analysis:hover {
+            background-color: #2f855a;
+        }
+        
+        .btn-disabled {
+            background-color: var(--text-light);
+            cursor: not-allowed;
+        }
+        
+        .btn-disabled:hover {
+            background-color: var(--text-light);
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .image-preview {
+            width: 100%;
+            margin-top: 1.5rem;
+            text-align: center;
+        }
+        
+        .image-preview img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+        
+        .result-card {
+            background-color: var(--secondary);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            border-right: 4px solid var(--primary);
+        }
+        
+        .result-card h3 {
+            color: var(--primary-dark);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .diagnosis-box {
+            background-color: #fff4e5;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-right: 4px solid var(--warning);
+            margin: 1.5rem 0;
+        }
+        
+        .treatment-box {
+            background-color: #e6f4ea;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-right: 4px solid var(--success);
+            margin: 1.5rem 0;
+        }
+        
+        .warning {
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin: 1.5rem 0;
+            text-align: center;
+            border-right: 4px solid var(--danger);
+        }
+        
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .report-type-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin: 1.5rem 0;
+        }
+        
+        .report-type {
+            flex: 1;
+            min-width: 120px;
+            background-color: var(--light);
+            border: 1px solid var(--primary-light);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .report-type:hover {
+            background-color: var(--primary-light);
+        }
+        
+        .report-type.selected {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary-dark);
+        }
+        
+        .report-type i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 1.5rem;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        
+        .language-toggle {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .language-toggle select {
+            border: none;
+            background: transparent;
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+        
+        .api-config {
+            background-color: var(--light);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin: 1.5rem 0;
+            border: 1px solid var(--primary-light);
+        }
+        
+        .api-config h3 {
+            color: var(--primary-dark);
+            margin-bottom: 1rem;
+        }
+        
+        .api-config input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--primary-light);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-family: monospace;
+        }
+        
+        .api-config .btn {
+            width: 100%;
+        }
+        
+        .tab-container {
+            display: flex;
+            border-bottom: 2px solid var(--primary-light);
+            margin-bottom: 1.5rem;
+        }
+        
+        .tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid var(--primary);
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .manual-input {
+            margin-top: 1.5rem;
+        }
+        
+        .manual-input textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid var(--primary-light);
+            border-radius: 8px;
+            resize: vertical;
+            min-height: 120px;
+            margin-bottom: 1rem;
+        }
+
+        /* أنماط الجداول */
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .results-table th {
+            background-color: var(--primary);
+            color: white;
+            text-align: right;
+            padding: 1rem;
+            font-weight: 600;
+        }
+        
+        .results-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .results-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .results-table tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        
+        .results-table tr:hover {
+            background-color: #f1f5f9;
+        }
+        
+        .results-table .label {
+            font-weight: 600;
+            color: var(--primary-dark);
+            width: 30%;
+        }
+        
+        .confidence-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .confidence-high {
+            background-color: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .confidence-medium {
+            background-color: #feebcb;
+            color: #744210;
+        }
+        
+        .print-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .normal-value {
+            color: var(--success);
+            font-weight: 600;
+        }
+        
+        .abnormal-value {
+            color: var(--danger);
+            font-weight: 600;
+        }
+        
+        .test-category {
+            background-color: var(--primary-light);
+            font-weight: bold;
+        }
+        
+        .test-category td {
+            padding: 0.75rem 1rem;
+        }
+        
+        .result-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-left: 0.5rem;
+        }
+        
+        .result-normal {
+            background-color: var(--success);
+        }
+        
+        .result-abnormal {
+            background-color: var(--danger);
+        }
+        
+        .result-borderline {
+            background-color: var(--warning);
+        }
+        
+        .summary-card {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        
+        .summary-item {
+            flex: 1;
+            min-width: 200px;
+            background-color: var(--light);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .summary-item h4 {
+            color: var(--primary-dark);
+            margin-bottom: 0.5rem;
+        }
+        
+        .summary-item .value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .summary-item.abnormal {
+            border-left-color: var(--danger);
+        }
+        
+        .summary-item.abnormal .value {
+            color: var(--danger);
+        }
+        
+        .microscopic-results {
+            margin-top: 1.5rem;
+        }
+        
+        .microscopic-results h4 {
+            color: var(--primary-dark);
+            margin-bottom: 0.5rem;
+        }
+        
+        .microscopic-results ul {
+            padding-right: 1.5rem;
+            list-style-type: disc;
+        }
+        
+        .team-section {
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--secondary) 100%);
+            padding: 2rem;
+            border-radius: 15px;
+            margin-top: 2rem;
+            text-align: center;
+        }
+        
+        .team-section h3 {
+            color: var(--primary-dark);
+            margin-bottom: 1rem;
+        }
+        
+        .team-members {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .team-member {
+            background-color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 150px;
+            text-align: center;
+        }
+        
+        .team-member i {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .team-member h4 {
+            color: var(--primary-dark);
+            margin-bottom: 0.25rem;
+        }
+        
+        .team-member p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        
+        .project-info {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 8px;
+        }
+        
+        .developer-badge {
+            display: inline-block;
+            background-color: var(--primary);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="language-toggle">
+        <i class="fas fa-globe"></i>
+        <select id="languageSelect">
+            <option value="ar" selected>العربية</option>
+            <option value="en">English</option>
+        </select>
+    </div>
+    
+    <header>
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-flask"></i>
+                <h1>المختبر الإلكتروني AI</h1>
+            </div>
+            <p>تحليل التقارير الطبية باستخدام الذكاء الاصطناعي - تطبيق تجريبي</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="app-container">
+            <section class="section upload-section">
+                <h2><i class="fas fa-upload"></i> رفع التقارير الطبية</h2>
+                
+                <div class="tab-container">
+                    <div class="tab active" data-tab="upload">رفع الصورة</div>
+                    <div class="tab" data-tab="manual">إدخال يدوي</div>
+                    <div class="tab" data-tab="api">إعدادات API</div>
+                </div>
+                
+                <div class="tab-content active" id="uploadTab">
+                    <div class="report-type-selector">
+                        <div class="report-type selected" data-type="blood">
+                            <i class="fas fa-tint"></i>
+                            <span>تحاليل الدم</span>
+                        </div>
+                        <div class="report-type" data-type="urine">
+                            <i class="fas fa-vial"></i>
+                            <span>تحليل الإدرار</span>
+                        </div>
+                        <div class="report-type" data-type="xray">
+                            <i class="fas fa-x-ray"></i>
+                            <span>أشعة</span>
+                        </div>
+                        <div class="report-type" data-type="other">
+                            <i class="fas fa-file-medical"></i>
+                            <span>تقارير أخرى</span>
+                        </div>
+                    </div>
+                    
+                    <div class="upload-area" id="dropArea">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <h3>انقر أو اسحب الصورة هنا</h3>
+                        <p>يدعم كافة formats الصور: JPG, PNG, GIF</p>
+                        <button class="btn">اختيار صورة</button>
+                        <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                    </div>
+                    
+                    <div class="image-preview">
+                        <img id="previewImage" src="" alt="معاينة الصورة">
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="manualTab">
+                    <div class="manual-input">
+                        <h3><i class="fas fa-keyboard"></i> أدخل نص التقرير الطبي</h3>
+                        <textarea id="reportText" placeholder="الصق أو اكتب نص التقرير الطبي هنا..."></textarea>
+                        <button class="btn" id="useSampleBtn">استخدام نموذج مثال</button>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="apiTab">
+                    <div class="api-config">
+                        <h3><i class="fas fa-key"></i> إعدادات OpenAI API</h3>
+                        <input type="password" id="openaiKey" placeholder="أدخل مفتاح OpenAI API هنا">
+                        <button class="btn" id="saveOpenAIKey">حفظ المفتاح</button>
+                    </div>
+                    
+                    <div class="api-config">
+                        <h3><i class="fas fa-key"></i> إعدادات Google Cloud API</h3>
+                        <input type="password" id="googleKey" placeholder="أدخل مفتاح Google Cloud API هنا">
+                        <button class="btn" id="saveGoogleKey">حفظ المفتاح</button>
+                    </div>
+                    
+                    <div class="warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>ملاحظة أمنية:</strong> يتم تخزين المفاتيح محلياً على جهازك فقط ولن يتم إرسالها إلى أي خادم خارجي.
+                    </div>
+                </div>
+                
+                <button class="btn btn-analysis btn-disabled" id="analyzeBtn">
+                    <i class="fas fa-microscope"></i> بدء التحليل
+                </button>
+                
+                <div class="warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>ملاحظة هامة:</strong> هذا التطبيق هو لأغراض إيضاحية ولا يغني عن استشارة الطبيب المتخصص. لا يجب الاعتماد على эти النتائج للتشخيص أو العلاج دون مشورة طبية.
+                </div>
+            </section>
+            
+            <section class="section results-section">
+                <h2><i class="fas fa-diagnoses"></i> نتائج التحليل</h2>
+                
+                <div id="initialState">
+                    <div class="result-card">
+                        <h3><i class="fas fa-info-circle"></i> كيف يعمل التطبيق؟</h3>
+                        <p>بعد رفع صورة التقرير الطبي، سيتم تحليلها باستخدام نماذج الذكاء الاصطناعي المتقدمة للحصول على:</p>
+                        <ul style="padding: 1rem; list-style-type: disc;">
+                            <li>ترجمة عربية احترافية للتقرير الطبي</li>
+                            <li>تحليل مفصل للنتائج مع القيم الطبيعية</li>
+                            <li>تشخيص أولي مبني على محتوى التقرير</li>
+                            <li>اقتراحات علاجية أولية (إن أمكن)</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div id="loadingState" class="hidden">
+                    <div class="result-card">
+                        <h3><i class="fas fa-spinner"></i> جاري تحليل التقرير الطبي</h3>
+                        <p>يتم الآن معالجة الصورة وتحليل محتواها باستخدام نماذج الذكاء الاصطناعي...</p>
+                        <div class="spinner"></div>
+                        <p>هذه العملية قد تستغرق بضع ثوانٍ</p>
+                    </div>
+                </div>
+                
+                <div id="resultsContainer" class="hidden">
+                    <!-- سيتم ملء هذه المنطقة بالنتائج على شكل جدول -->
+                </div>
+            </section>
+        </div>
+
+        <div class="team-section">
+            <h3><i class="fas fa-users"></i> فريق التطوير</h3>
+            <p>تم انشاء هذا الموقع التجريبي لبحث التخرج الخاص بدورة أساسيات الذكاء الاصطناعي</p>
+            
+            <div class="team-members">
+                <div class="team-member">
+                    <i class="fas fa-code"></i>
+                    <h4>عبد اللطيف سعد</h4>
+                    <p>مطور</p>
+                    <span class="developer-badge">مطور</span>
+                </div>
+                <div class="team-member">
+                    <i class="fas fa-code"></i>
+                    <h4>خالد مبدر</h4>
+                    <p>مطور</p>
+                    <span class="developer-badge">مطور</span>
+                </div>
+                <div class="team-member">
+                    <i class="fas fa-code"></i>
+                    <h4>علاء محمد</h4>
+                    <p>مطور</p>
+                    <span class="developer-badge">مطور</span>
+                </div>
+                <div class="team-member">
+                    <i class="fas fa-code"></i>
+                    <h4>لقاء اركان</h4>
+                    <p>مطور</p>
+                    <span class="developer-badge">مطور</span>
+                </div>
+                <div class="team-member">
+                    <i class="fas fa-code"></i>
+                    <h4>زينب سامي</h4>
+                    <p>مطور</p>
+                    <span class="developer-badge">مطور</span>
+                </div>
+            </div>
+            
+            <div class="project-info">
+                <p><strong>مشروع تخرج</strong> - دورة أساسيات الذكاء الاصطناعي - 2025</p>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>المختبر الإلكتروني AI - تطبيق تحليل التقارير الطبية باستخدام الذكاء الاصطناعي</p>
+            <p>© 2025 جميع الحقوق محفوظة - هذا تطبيق تجريبي ولا يعد بديلاً عن التشخيص الطبي المهني</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const dropArea = document.getElementById('dropArea');
+            const fileInput = document.getElementById('fileInput');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const previewImage = document.getElementById('previewImage');
+            const initialState = document.getElementById('initialState');
+            const loadingState = document.getElementById('loadingState');
+            const resultsContainer = document.getElementById('resultsContainer');
+            const reportTypes = document.querySelectorAll('.report-type');
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            const reportText = document.getElementById('reportText');
+            const useSampleBtn = document.getElementById('useSampleBtn');
+            const openaiKeyInput = document.getElementById('openaiKey');
+            const googleKeyInput = document.getElementById('googleKey');
+            const saveOpenAIKeyBtn = document.getElementById('saveOpenAIKey');
+            const saveGoogleKeyBtn = document.getElementById('saveGoogleKey');
+            
+            // تحميل المفاتيح المحفوظة
+            if (localStorage.getItem('openai_api_key')) {
+                openaiKeyInput.value = localStorage.getItem('openai_api_key');
+            }
+            
+            if (localStorage.getItem('google_cloud_api_key')) {
+                googleKeyInput.value = localStorage.getItem('google_cloud_api_key');
+            }
+            
+            // حفظ مفاتيح API
+            saveOpenAIKeyBtn.addEventListener('click', () => {
+                localStorage.setItem('openai_api_key', openaiKeyInput.value);
+                alert('تم حفظ مفتاح OpenAI API بنجاح');
+            });
+            
+            saveGoogleKeyBtn.addEventListener('click', () => {
+                localStorage.setItem('google_cloud_api_key', googleKeyInput.value);
+                alert('تم حفظ مفتاح Google Cloud API بنجاح');
+            });
+            
+            // تحديد نوع التقرير
+            reportTypes.forEach(type => {
+                type.addEventListener('click', () => {
+                    reportTypes.forEach(t => t.classList.remove('selected'));
+                    type.classList.add('selected');
+                });
+            });
+            
+            // تبديل بين التبويبات
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+                    
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(tc => tc.classList.remove('active'));
+                    
+                    tab.classList.add('active');
+                    document.getElementById(`${tabId}Tab`).classList.add('active');
+                    
+                    // تفعيل زر التحليل إذا كان هناك محتوى
+                    checkAnalysisReady();
+                });
+            });
+            
+            // استخدام نموذج مثال
+            useSampleBtn.addEventListener('click', () => {
+                const selectedType = document.querySelector('.report-type.selected').dataset.type;
+                const sampleTexts = {
+                    blood: "CBC:\nWBC: 12.5 x10^3/μL\nRBC: 4.2 x10^6/μL\nHGB: 13.5 g/dL\nHCT: 40%\nPLT: 250 x10^3/μL\n\nChemistry:\nGlucose: 110 mg/dL\nCreatinine: 1.2 mg/dL\nALT: 45 U/L\nAST: 40 U/L\nCholesterol: 220 mg/dL\nLDL: 150 mg/dL\nHDL: 35 mg/dL",
+                    urine: "تحليل الإدرار:\nاللون: أصفر غامق\nالمظهر: عكر\nالكثافة النوعية: 1.025\nالأس الهيدروجيني: 6.0\nالبروتين: +1\nالجلوكوز: سلبي\nالكيتونات: سلبي\nالبيليروبين: سلبي\nالدم: +2\nخلايا الدم البيضاء: إيجابي\nالنيتريت: سلبي",
+                    xray: "Chest X-ray PA and lateral views:\nThe lungs are clear without focal consolidation. The cardiomediastinal silhouette is normal. The pleural spaces are clear. The bony structures are unremarkable.",
+                    other: "ECG Report:\nSinus rhythm with heart rate of 75 bpm. Normal axis. No ST segment elevation or depression. T waves are upright in all leads. Normal intervals."
+                };
+                
+                reportText.value = sampleTexts[selectedType];
+                checkAnalysisReady();
+            });
+            
+            // Handle click on drop area
+            dropArea.addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            // Handle file selection
+            fileInput.addEventListener('change', handleFileSelect);
+            
+            // Handle drag and drop
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropArea.addEventListener(eventName, highlight, false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, unhighlight, false);
+            });
+            
+            function highlight() {
+                dropArea.style.borderColor = '#2c7da0';
+                dropArea.style.backgroundColor = '#e9f5f9';
+            }
+            
+            function unhighlight() {
+                dropArea.style.borderColor = '#a9d6e5';
+                dropArea.style.backgroundColor = 'transparent';
+            }
+            
+            function handleFileSelect(e) {
+                const files = e.target.files || e.dataTransfer.files;
+                if (files.length) {
+                    const file = files[0];
+                    
+                    // عرض معاينة الصورة
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        previewImage.src = e.target.result;
+                        previewImage.style.display = 'block';
+                        
+                        // تفعيل زر التحليل
+                        analyzeBtn.classList.remove('btn-disabled');
+                    };
+                    reader.readAsDataURL(file);
+                    
+                    dropArea.querySelector('h3').textContent = 'تم اختيار الصورة';
+                    dropArea.querySelector('p').textContent = `اسم الملف: ${file.name}`;
+                }
+            }
+            
+            dropArea.addEventListener('drop', handleDrop, false);
+            
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                fileInput.files = files;
+                handleFileSelect(e);
+            }
+            
+            // التحقق من جاهزية التحليل
+            function checkAnalysisReady() {
+                const activeTab = document.querySelector('.tab.active').getAttribute('data-tab');
+                
+                if (activeTab === 'upload') {
+                    if (previewImage.style.display === 'block') {
+                        analyzeBtn.classList.remove('btn-disabled');
+                    } else {
+                        analyzeBtn.classList.add('btn-disabled');
+                    }
+                } else if (activeTab === 'manual') {
+                    if (reportText.value.trim() !== '') {
+                        analyzeBtn.classList.remove('btn-disabled');
+                    } else {
+                        analyzeBtn.classList.add('btn-disabled');
+                    }
+                } else {
+                    analyzeBtn.classList.add('btn-disabled');
+                }
+            }
+            
+            // عند تغيير نص التقرير
+            reportText.addEventListener('input', checkAnalysisReady);
+            
+            // Handle analysis button click
+            analyzeBtn.addEventListener('click', function() {
+                if (analyzeBtn.classList.contains('btn-disabled')) {
+                    alert('يرجى إدخال بيانات التقرير أولاً');
+                    return;
+                }
+                
+                // التحقق من وجود مفاتيح API
+                if (!localStorage.getItem('openai_api_key') && !localStorage.getItem('google_cloud_api_key')) {
+                    alert('يرجى إدخال مفتاح API واحد على الأقل في تبويب إعدادات API');
+                    document.querySelector('[data-tab="api"]').click();
+                    return;
+                }
+                
+                // إظهار حالة التحميل وإخفاء المحتوى الأولي
+                initialState.classList.add('hidden');
+                loadingState.classList.remove('hidden');
+                resultsContainer.classList.add('hidden');
+                
+                // محاكاة اتصال بالذكاء الاصطناعي
+                simulateAIAnalysis();
+            });
+            
+            // محاكاة اتصال بنموذج الذكاء الاصطناعي
+            function simulateAIAnalysis() {
+                // في التطبيق الحقيقي، هنا سيتم الاتصال بواجهة برمجة تطبيقات الذكاء الاصطناعي
+                // مثل TensorFlow.js أو API خارجي مثل Google Cloud Healthcare API
+                
+                // تحديد نوع التقرير المختار
+                const selectedType = document.querySelector('.report-type.selected').dataset.type;
+                
+                // محاكاة وقت المعالجة
+                setTimeout(() => {
+                    // إخفاء حالة التحميل وإظهار النتائج
+                    loadingState.classList.add('hidden');
+                    resultsContainer.classList.remove('hidden');
+                    
+                    // عرض النتائج المحاكاة بناءً على نوع التقرير
+                    displayMockResults(selectedType);
+                }, 3000);
+            }
+            
+            // دالة لعرض نتائج محاكاة على شكل جدول مع القيم الطبيعية
+            function displayMockResults(type) {
+                // بيانات محاكاة لأنواع التقارير المختلفة مع القيم الطبيعية
+                const reportsData = {
+                    blood: {
+                        type: "تحليل الدم الشامل (CBC) والكيمياء",
+                        diagnosis: "ارتفاع طفيف في مستوى السكر والكوليسترول",
+                        confidence: "92%",
+                        summary: {
+                            totalTests: 12,
+                            normalTests: 8,
+                            abnormalTests: 4,
+                            criticalTests: 0
+                        },
+                        tests: [
+                            {
+                                category: "صورة الدم الكاملة",
+                                items: [
+                                    { name: "كريات الدم البيضاء (WBC)", result: "12.5", unit: "x10^3/μL", normalRange: "4.5-11.0", status: "abnormal" },
+                                    { name: "كريات الدم الحمراء (RBC)", result: "4.2", unit: "x10^6/μL", normalRange: "4.5-5.5", status: "abnormal" },
+                                    { name: "الهيموجلوبين (HGB)", result: "13.5", unit: "g/dL", normalRange: "13.5-17.5", status: "normal" },
+                                    { name: "الهيماتوكريت (HCT)", result: "40", unit: "%", normalRange: "40-50", status: "normal" },
+                                    { name: "الصفائح الدموية (PLT)", result: "250", unit: "x10^3/μL", normalRange: "150-450", status: "normal" }
+                                ]
+                            },
+                            {
+                                category: "التحاليل الكيميائية",
+                                items: [
+                                    { name: "الجلوكوز (Glucose)", result: "110", unit: "mg/dL", normalRange: "70-100", status: "abnormal" },
+                                    { name: "الكرياتينين (Creatinine)", result: "1.2", unit: "mg/dL", normalRange: "0.7-1.3", status: "normal" },
+                                    { name: "إنزيم الكبد (ALT)", result: "45", unit: "U/L", normalRange: "7-55", status: "normal" },
+                                    { name: "إنزيم الكبد (AST)", result: "40", unit: "U/L", normalRange: "8-48", status: "normal" },
+                                    { name: "الكوليسترول الكلي", result: "220", unit: "mg/dL", normalRange: "<200", status: "abnormal" },
+                                    { name: "الكوليسترول الضار (LDL)", result: "150", unit: "mg/dL", normalRange: "<100", status: "abnormal" },
+                                    { name: "الكوليسترول الجيد (HDL)", result: "35", unit: "mg/dL", normalRange: ">40", status: "abnormal" }
+                                ]
+                            }
+                        ],
+                        recommendations: [
+                            "مراجعة نظام الغذاء لخفض مستوى الكوليسترول",
+                            "ممارسة الرياضة بانتظام",
+                            "فحص السكر الصائم لمزيد من التأكد",
+                            "متابعة مع طبيب الباطنة"
+                        ]
+                    },
+                    urine: {
+                        type: "تحليل الإدرار الكامل",
+                        diagnosis: "وجود بروتين ودم في الإدرار مع علامات التهاب محتمل",
+                        confidence: "94%",
+                        summary: {
+                            totalTests: 16,
+                            normalTests: 10,
+                            abnormalTests: 6,
+                            criticalTests: 2
+                        },
+                        tests: [
+                            {
+                                category: "الخصائص الفيزيائية",
+                                items: [
+                                    { name: "اللون", result: "أصفر غامق", normalRange: "أصفر فاتح", status: "abnormal" },
+                                    { name: "المظهر", result: "عكر", normalRange: "صافي", status: "abnormal" },
+                                    { name: "الكثافة النوعية", result: "1.025", unit: "", normalRange: "1.005-1.030", status: "normal" },
+                                    { name: "الأس الهيدروجيني (pH)", result: "6.0", unit: "", normalRange: "5.0-8.0", status: "normal" }
+                                ]
+                            },
+                            {
+                                category: "التحاليل الكيميائية",
+                                items: [
+                                    { name: "البروتين", result: "+1", normalRange: "سلبي أو أثر", status: "abnormal" },
+                                    { name: "الجلوكوز", result: "سلبي", normalRange: "سلبي", status: "normal" },
+                                    { name: "الكيتونات", result: "سلبي", normalRange: "سلبي", status: "normal" },
+                                    { name: "البيليروبين", result: "سلبي", normalRange: "سلبي", status: "normal" },
+                                    { name: "الدم", result: "+2", normalRange: "سلبي", status: "abnormal" },
+                                    { name: "خلايا الدم البيضاء", result: "إيجابي", normalRange: "سلبي", status: "abnormal" },
+                                    { name: "النيتريت", result: "سلبي", normalRange: "سلبي", status: "normal" }
+                                ]
+                            },
+                            {
+                                category: "الفحص المجهري",
+                                items: [
+                                    { name: "كريات الدم الحمراء", result: "15-20", unit: "خلية/مجال", normalRange: "0-2", status: "abnormal" },
+                                    { name: "كريات الدم البيضاء", result: "10-15", unit: "خلية/مجال", normalRange: "0-5", status: "abnormal" },
+                                    { name: "الخلايا الظهارية", result: "قليلة", normalRange: "قليلة", status: "normal" },
+                                    { name: "الأسطوانات", result: "غير موجودة", normalRange: "غير موجودة", status: "normal" },
+                                    { name: "البكتيريا", result: "قليلة", normalRange: "غير موجودة", status: "abnormal" },
+                                    { name: "البلورات", result: "غير موجودة", normalRange: "غير موجودة", status: "normal" }
+                                ]
+                            }
+                        ],
+                        microscopicFindings: [
+                            "وجود عدد كبير من كريات الدم الحمراء (15-20 خلية/مجال)",
+                            "زيادة في كريات الدم البيضاء (10-15 خلية/مجال)",
+                            "وجود بكتيريا قليلة",
+                            "لا توجد أسطوانات أو بلورات"
+                        ],
+                        recommendations: [
+                            "مراجعة طبيب المسالك البولية",
+                            "إجراء مزرعة بول لتحديد نوع البكتيريا والعلاج المناسب",
+                            "شرب كميات كافية من الماء",
+                            "المتابعة بعد أسبوعين من العلاج"
+                        ]
+                    },
+                    xray: {
+                        type: "أشعة الصدر",
+                        diagnosis: "نتائج طبيعية بدون أي anomalies",
+                        confidence: "98%",
+                        summary: {
+                            totalTests: 5,
+                            normalTests: 5,
+                            abnormalTests: 0,
+                            criticalTests: 0
+                        },
+                        tests: [
+                            {
+                                category: "نتائج أشعة الصدر",
+                                items: [
+                                    { name: "الرئتين", result: "صافية بدون consolidation", normalRange: "صافية", status: "normal" },
+                                    { name: "القلب والمنصف", result: "طبيعي", normalRange: "طبيعي", status: "normal" },
+                                    { name: "المساحات الجنبية", result: "صافية", normalRange: "صافية", status: "normal" },
+                                    { name: "التراكيب العظمية", result: "طبيعية", normalRange: "طبيعية", status: "normal" },
+                                    { name: "الحجاب الحاجز", result: "في مكانه الطبيعي", normalRange: "في مكانه الطبيعي", status: "normal" }
+                                ]
+                            }
+                        ],
+                        recommendations: [
+                            "لا حاجة لمتابعة خاصة",
+                            "الفحص الدوري حسب التوصيات العامة"
+                        ]
+                    },
+                    other: {
+                        type: "تخطيط القلب الكهربائي (ECG)",
+                        diagnosis: "إيقاع طبيعي بدون anomalies",
+                        confidence: "96%",
+                        summary: {
+                            totalTests: 6,
+                            normalTests: 6,
+                            abnormalTests: 0,
+                            criticalTests: 0
+                        },
+                        tests: [
+                            {
+                                category: "نتائج تخطيط القلب",
+                                items: [
+                                    { name: "الإيقاع", result: "جيبي", normalRange: "جيبي", status: "normal" },
+                                    { name: "معدل ضربات القلب", result: "75", unit: "bpm", normalRange: "60-100", status: "normal" },
+                                    { name: "المحور الكهربائي", result: "طبيعي", normalRange: "طبيعي", status: "normal" },
+                                    { name: "قطاع ST", result: "طبيعي", normalRange: "طبيعي", status: "normal" },
+                                    { name: "موجات T", result: "طبيعية", normalRange: "طبيعية", status: "normal" },
+                                    { name: "الفترات الزمنية", result: "طبيعية", normalRange: "طبيعية", status: "normal" }
+                                ]
+                            }
+                        ],
+                        recommendations: [
+                            "لا حاجة لمتابعة خاصة",
+                            "الفحص الدوري حسب التوصيات العامة"
+                        ]
+                    }
+                };
+                
+                const report = reportsData[type];
+                const confidenceClass = parseInt(report.confidence) > 90 ? "confidence-high" : "confidence-medium";
+                
+                const resultsHTML = `
+                    <div class="result-card">
+                        <h3><i class="fas fa-file-medical"></i> نتائج تحليل التقرير الطبي</h3>
+                        
+                        <div class="summary-card">
+                            <div class="summary-item ${report.summary.abnormalTests > 0 ? 'abnormal' : ''}">
+                                <h4>إجمالي الفحوصات</h4>
+                                <div class="value">${report.summary.totalTests}</div>
+                            </div>
+                            <div class="summary-item">
+                                <h4>النتائج الطبيعية</h4>
+                                <div class="value">${report.summary.normalTests}</div>
+                            </div>
+                            <div class="summary-item ${report.summary.abnormalTests > 0 ? 'abnormal' : ''}">
+                                <h4>النتائج غير الطبيعية</h4>
+                                <div class="value">${report.summary.abnormalTests}</div>
+                            </div>
+                            <div class="summary-item">
+                                <h4>درجة الثقة</h4>
+                                <div class="value"><span class="confidence-badge ${confidenceClass}">${report.confidence}</span></div>
+                            </div>
+                        </div>
+                        
+                        <table class="results-table">
+                            <tr>
+                                <td class="label">نوع التقرير</td>
+                                <td>${report.type}</td>
+                            </tr>
+                            <tr>
+                                <td class="label">التشخيص الأولي</td>
+                                <td>${report.diagnosis}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    
+                    ${report.tests.map(category => `
+                        <div class="result-card">
+                            <h3><i class="fas fa-search"></i> ${category.category}</h3>
+                            <table class="results-table">
+                                <thead>
+                                    <tr>
+                                        <th>الفحص</th>
+                                        <th>النتيجة</th>
+                                        <th>القيمة الطبيعية</th>
+                                        <th>الحالة</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${category.items.map(item => {
+                                        const statusClass = item.status === "normal" ? "normal-value" : "abnormal-value";
+                                        const statusIcon = item.status === "normal" ? "result-normal" : (item.status === "borderline" ? "result-borderline" : "result-abnormal");
+                                        const statusText = item.status === "normal" ? "طبيعي" : (item.status === "borderline" ? "حدودي" : "غير طبيعي");
+                                        
+                                        return `
+                                            <tr>
+                                                <td class="label">${item.name}</td>
+                                                <td class="${statusClass}">${item.result} ${item.unit || ''}</td>
+                                                <td>${item.normalRange}</td>
+                                                <td class="${statusClass}">${statusText} <span class="result-indicator ${statusIcon}"></span></td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `).join('')}
+                    
+                    ${report.microscopicFindings ? `
+                    <div class="result-card">
+                        <h3><i class="fas fa-microscope"></i> النتائج المجهرية</h3>
+                        <div class="microscopic-results">
+                            <ul>
+                                ${report.microscopicFindings.map(finding => `<li>${finding}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                    ` : ''}
+                    
+                    <div class="result-card">
+                        <h3><i class="fas fa-stethoscope"></i> التوصيات والعلاج</h3>
+                        <table class="results-table">
+                            <thead>
+                                <tr>
+                                    <th>التوصية</th>
+                                    <th>التفاصيل</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${report.recommendations.map((rec, index) => `
+                                    <tr>
+                                        <td class="label">التوصية ${index + 1}</td>
+                                        <td>${rec}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>تحذير:</strong> هذه مجرد نتائج أولية بناءً على التقرير المرفوع. يجب استشارة طبيب متخصص للتشخيص الدقيق والعلاج المناسب. دقة النموذج ليست ١٠٠٪ وقد تحتاج إلى verification.
+                    </div>
+                    
+                    <div class="print-btn">
+                        <button class="btn">
+                            <i class="fas fa-print"></i> طباعة النتائج
+                        </button>
+                        <button class="btn" style="background-color: var(--accent);">
+                            <i class="fas fa-download"></i> حفظ كPDF
+                        </button>
+                    </div>
+                `;
+                
+                resultsContainer.innerHTML = resultsHTML;
+            }
+            
+            // تبديل اللغة
+            document.getElementById('languageSelect').addEventListener('change', function() {
+                if (this.value === 'en') {
+                    alert('English version will be available soon');
+                    this.value = 'ar';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
